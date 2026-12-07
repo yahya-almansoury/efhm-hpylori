@@ -72,7 +72,7 @@ sup{font-size:9px;color:var(--teal2);font-weight:700}
 </style>
 </head>
 <body>
-<div class="warn">Prototype decision aid for clinicians. Not a prescription and not a substitute for clinical judgement. Not yet peer-reviewed. <span class="build" id="build">v1.5 · build 8 Dec 2026, 00:48 EET</span></div>
+<div class="warn">Prototype decision aid for clinicians. Not a prescription and not a substitute for clinical judgement. Not yet peer-reviewed. <span class="build" id="build">v1.5 · build 8 Dec 2026, 00:51 EET</span></div>
 <header class="top">
   <div class="brand">
     <div class="logo" role="img" aria-label="Egyptian Foundation for Helicobacter & Microbiota"></div>
@@ -223,7 +223,7 @@ var REGDRUGS={BQT:['bis','tetra','metro'],CONC:['amox','clar','metro'],CLAR3:['a
 var NM={amox:'amoxicillin',clar:'clarithromycin',metro:'metronidazole/tinidazole',tetra:'tetracycline',levo:'levofloxacin',rifa:'rifabutin',bis:'bismuth'};
 var st={age:'',gender:null,attempts:null,drugs:[],pen:null,res:'none',bisreason:null};
 var ENDPOINT='https://script.google.com/macros/s/AKfycbz7YxS2mL0OWnZzIQg8wJFLj9mW8WaL8hF5zoyqgaNet27JZM4mRFRXz1QoPtggXg0bCw/exec';
-var BUILD='v1.5 · build 8 Dec 2026, 00:48 EET';
+var BUILD='v1.5 · build 8 Dec 2026, 00:51 EET';
 var DRAFT='efhm-hp-case-draft';
 function has(k){return st.drugs.indexOf(k)>-1;}
 
@@ -376,18 +376,16 @@ function resetCase(){
  try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){window.scrollTo(0,0);}
 }
 function saveCase(btn){
- var p=payload(),done=false;
+ var p=payload();
  btn.disabled=true;btn.textContent='Saving...';
- window.hpSaved=function(r){
-  if(done)return;done=true;btn.disabled=false;btn.textContent='Save and exit';
-  if(r&&r.ok){resetCase();toast('Case saved. Ready for the next one.');}
-  else{toast('Could not save. Your answers are still on this page.');}
+ var finish=function(msg,reset){
+  btn.disabled=false;btn.textContent='Save and exit';
+  if(reset){resetCase();}
+  toast(msg);
  };
- var sc=document.createElement('script');
- sc.src=ENDPOINT+'?cb=hpSaved&t='+Date.now()+'&d='+encodeURIComponent(JSON.stringify(p));
- sc.onerror=function(){if(done)return;done=true;btn.disabled=false;btn.textContent='Save and exit';toast('Could not reach the server. Your answers are still on this page.');};
- document.body.appendChild(sc);
- setTimeout(function(){if(!done){done=true;btn.disabled=false;btn.textContent='Save and exit';toast('No answer from the server. Your answers are still on this page.');}},15000);
+ fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)})
+  .then(function(){finish('Case saved. Ready for the next one.',true);})
+  .catch(function(){finish('Could not save. Your answers are still on this page.',false);});
 }
 function render(){
  syncUI();
