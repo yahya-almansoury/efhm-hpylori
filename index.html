@@ -86,14 +86,17 @@ sup{font-size:9px;color:var(--teal2);font-weight:700}
     </div>
   </section>
 
-  <section class="q" data-q="exposure">
-    <h2><span class="num">2</span> Prior antibiotic exposure relevant to H. pylori <span class="opt-hint">required</span></h2>
+  <section class="q" data-q="drugs" data-multi="1">
+    <h2><span class="num">2</span> Prior antibiotic exposure relevant to H. pylori <span class="opt-hint">select all that apply</span></h2>
     <div class="opts">
       <button data-v="none">None</button>
+      <button data-v="amox">Amoxicillin</button>
       <button data-v="clarithro">Clarithromycin</button>
-      <button data-v="metro">Metronidazole</button>
+      <button data-v="metro">Metronidazole / tinidazole</button>
+      <button data-v="tetra">Tetracycline</button>
       <button data-v="levo">Levofloxacin</button>
-      <button data-v="multi">More than one</button>
+      <button data-v="rifa">Rifabutin</button>
+      <button data-v="bismuth">Bismuth</button>
     </div>
   </section>
 
@@ -140,21 +143,21 @@ sup{font-size:9px;color:var(--teal2);font-weight:700}
 "use strict";
 var R={
 BQT:{t:"Bismuth quadruple therapy",s:"Bismuth + tetracycline + metronidazole + PPI — first choice where clarithromycin resistance is high or unknown",c:[1,5,6],
- d:[["Proton pump inhibitor: esomeprazole 20 mg or omeprazole 20 mg","Twice daily, 30–60 min before meals"],
+ d:[["Proton pump inhibitor: esomeprazole 20 mg or omeprazole 20 mg (or vonoprazan 20 mg)","Twice daily, 30–60 min before meals"],
     ["Bismuth subcitrate","120 mg four times daily (or 240 mg twice daily)"],
     ["Tetracycline","500 mg four times daily"],
     ["Metronidazole","500 mg three times daily"]]},
 CONC:{t:"Concomitant quadruple therapy (no bismuth)",s:"Alternative when bismuth is unavailable — not suitable in penicillin allergy",c:[1,5],
- d:[["Proton pump inhibitor (standard dose)","Twice daily, before meals"],
+ d:[["Proton pump inhibitor (standard dose, or vonoprazan 20 mg)","Twice daily, before meals"],
     ["Amoxicillin","1 g twice daily"],
     ["Clarithromycin","500 mg twice daily"],
     ["Metronidazole or tinidazole","500 mg twice daily"]]},
 CLAR3:{t:"Clarithromycin triple therapy",s:"Egyptian 2018 first-line option for patients with no prior macrolide exposure — see the alternative view on local resistance",c:[1,3,5],
- d:[["Proton pump inhibitor (standard or double dose)","Twice daily, before meals"],
+ d:[["Proton pump inhibitor (standard or double dose, or vonoprazan 20 mg)","Twice daily, before meals"],
     ["Amoxicillin","1 g twice daily"],
     ["Clarithromycin","500 mg twice daily"]]},
 LEVO4:{t:"Levofloxacin–bismuth quadruple therapy",s:"Second line after failure of a clarithromycin-containing course — not if levofloxacin resistance is known",c:[5],
- d:[["Proton pump inhibitor (standard dose)","Twice daily, before meals"],
+ d:[["Proton pump inhibitor (standard dose, or vonoprazan 20 mg)","Twice daily, before meals"],
     ["Amoxicillin","1 g twice daily"],
     ["Levofloxacin","500 mg once daily"],
     ["Bismuth subcitrate","240 mg twice daily"]]},
@@ -162,10 +165,13 @@ LEVO3:{t:"Levofloxacin triple therapy",s:"Protocol used in Egyptian studies — 
  d:[["Esomeprazole","20 mg twice daily, before meals"],
     ["Amoxicillin","1 g twice daily"],
     ["Levofloxacin","500 mg once daily"]]},
+VONO:{t:"Vonoprazan–amoxicillin dual therapy",s:"Potassium-competitive acid blocker option — 14 days, not for penicillin allergy",c:[2,4],
+ d:[["Vonoprazan","20 mg twice daily"],
+    ["Amoxicillin","1 g three times daily"]]},
 HDDT:{t:"High-dose dual therapy (PPI + amoxicillin)",s:"Alternative when bismuth and tetracycline are unavailable — trial results vary",c:[2],
  d:[["Omeprazole","40 mg three times daily (the dose studied)"],
     ["Amoxicillin","1 g three times daily"]]},
-RIFA:{t:"Rifabutin triple therapy",s:"If rifabutin is available — after more than one failure; not for penicillin allergy",c:[2],
+RIFA:{t:"Rifabutin triple therapy",s:"Rescue option after earlier failures, if rifabutin is available — not for penicillin allergy",c:[2],
  d:[["Proton pump inhibitor","Twice daily"],
     ["Rifabutin","50 mg every 8 hours (150 mg/day)"],
     ["Amoxicillin","1 g every 8 hours (3 g/day)"]]},
@@ -173,25 +179,30 @@ SUSC:{t:"Susceptibility-guided therapy",s:"Not a fixed regimen — chosen after 
  d:[["Culture with susceptibility testing, or PCR for clarithromycin and levofloxacin resistance","Before the antibiotic is chosen"],
     ["Then a regimen built on the susceptibility result","14 days"]]}
 };
-var AMOX={CONC:1,CLAR3:1,LEVO4:1,LEVO3:1,HDDT:1,RIFA:1};
-var st={attempts:null,exposure:null,pen:null,res:'none'};
-function decide(s){
- var a=s.attempts,e=s.exposure,pen=s.pen,r=s.res;
+var AMOX={CONC:1,CLAR3:1,LEVO4:1,LEVO3:1,HDDT:1,RIFA:1,VONO:1};
+var st={attempts:null,drugs:[],pen:null,res:'none'};
+function has(k){return st.drugs.indexOf(k)>-1;}
+function decide(){
+ var a=st.attempts,pen=st.pen,r=st.res;
+ var clar=has('clarithro')||r==='clarR', levo=has('levo')||r==='levoR',
+     metro=has('metro'), tetra=has('tetra'), bis=has('bismuth'), rifa=has('rifa');
  if(a===0){
-  if(r==='clarR')return{p:'BQT',al:'CONC',why:"Known clarithromycin resistance makes any clarithromycin-containing regimen unreliable; bismuth quadruple is the recommended first-line choice where resistance is high or unknown."};
-  if(e==='clarithro')return{p:'BQT',al:'LEVO4',why:"Prior macrolide exposure predicts clarithromycin resistance, and bismuth quadruple does not depend on clarithromycin."};
-  if(e==='multi')return{p:'BQT',al:'SUSC',why:"With more than one relevant antibiotic already used, a single empirical choice is weaker, and susceptibility testing changes the decision."};
-  if(e==='metro')return{p:'BQT',al:'CONC',why:"Bismuth quadruple partly overcomes metronidazole resistance, but prior metronidazole use lowers the expected cure rate."};
-  if(e==='levo')return{p:'BQT',al:'CONC',why:"A fluoroquinolone has already been used, so keep it for later lines and start with bismuth quadruple."};
-  if(pen==='yes')return{p:'BQT',al:'SUSC',why:"Penicillin allergy rules out the Egyptian first-line default (a clarithromycin triple contains amoxicillin), so bismuth quadruple is the recommended first line."};
-  return{p:'CLAR3',al:'BQT',why:"Egyptian 2018 guidance keeps 14-day clarithromycin triple as first line for patients with no prior macrolide exposure, and this tool defaults to that position.",wc:[3,6],altview:"Maastricht VI and ACG 2024 make bismuth quadruple the first-line choice where clarithromycin resistance is above 15% or unknown, and Egyptian data put clarithromycin resistance at about 32% in one Al-Azhar series, so the 2026 Egyptian consensus expands bismuth-based regimens. Choose bismuth quadruple instead if your local resistance is high or unknown.<sup>1,2,4,7</sup>"};
+  if(clar)return{p:'BQT',al:(pen==='yes'?'SUSC':'CONC'),why:"Clarithromycin has already been used or resistance is known, so a clarithromycin-containing regimen is not reliable, and bismuth quadruple does not depend on it."};
+  if(levo)return{p:'BQT',al:(pen==='yes'?'SUSC':'CONC'),why:"A fluoroquinolone has already been used, so keep it for later lines and start with bismuth quadruple."};
+  if(tetra)return{p:'BQT',al:(pen==='yes'?'SUSC':'CONC'),why:"Tetracycline has been used before. Resistance to it is rare and bismuth quadruple remains the standard first line, but the alternative avoids repeating it."};
+  if(metro)return{p:'BQT',al:(pen==='yes'?'SUSC':'CONC'),why:"Prior metronidazole use lowers the expected cure rate of bismuth quadruple, which otherwise partly overcomes metronidazole resistance."};
+  if(bis)return{p:'BQT',al:(pen==='yes'?'SUSC':'CONC'),why:"Bismuth exposure does not create resistance, so bismuth quadruple stays the first-line choice."};
+  if(pen==='yes')return{p:'BQT',al:'SUSC',wc:[2],why:"Penicillin allergy rules out the Egyptian first-line default, because a clarithromycin triple contains amoxicillin, so bismuth quadruple is the recommended first line."};
+  return{p:'CLAR3',al:'BQT',wc:[3,6],why:"Egyptian 2018 guidance keeps 14-day clarithromycin triple as first line for patients with no prior macrolide exposure, and this tool defaults to that position.",altview:"Maastricht VI and ACG 2024 make bismuth quadruple the first-line choice where clarithromycin resistance is above 15% or unknown, and Egyptian data put clarithromycin resistance at about 32% in one Al-Azhar series, so the 2026 Egyptian consensus expands bismuth-based regimens. Choose bismuth quadruple instead if your local resistance is high or unknown.<sup>1,2,4,7</sup>"};
  }
  if(a===1){
-  if(e==='levo'||r==='levoR')return{p:'BQT',al:'SUSC',why:"The fluoroquinolone has already been used or resistance is known, so avoid it and use bismuth quadruple, with culture where possible."};
-  if(e==='multi')return{p:'SUSC',al:'BQT',why:"More than one antibiotic has already been used: start with culture and susceptibility testing, with bismuth quadruple as the nearest empirical fallback."};
+  if(levo)return{p:'BQT',al:'SUSC',why:"The fluoroquinolone has already been used or resistance is known, so avoid it and use bismuth quadruple, with culture where possible."};
+  if(clar&&metro)return{p:'SUSC',al:'BQT',why:"Clarithromycin and a nitroimidazole have both been used already, so the next course should follow susceptibility testing rather than another empirical guess."};
+  if(bis&&tetra&&metro)return{p:(levo?'SUSC':'LEVO4'),al:(levo?(rifa?'HDDT':'RIFA'):'SUSC'),why:"Bismuth quadruple has already failed, so the next line should not repeat it: a levofloxacin-based quadruple is the usual choice where the quinolone has not been used."};
+  if(rifa)return{p:'BQT',al:'SUSC',why:"Rifabutin has already been used, so keep bismuth quadruple and move to susceptibility testing next if it fails."};
   return{p:'BQT',al:'LEVO4',why:"After failure of a first clarithromycin-containing course, the consensus recommends bismuth quadruple as second line, with levofloxacin quadruple as the alternative."};
  }
- if(e==='levo'||r==='levoR')return{p:'SUSC',al:'BQT',why:"After two failures with a fluoroquinolone already used or resistant, no empirical option is reliable; the choice should follow susceptibility testing."};
+ if(levo)return{p:'SUSC',al:(bis?(rifa?'HDDT':'RIFA'):'BQT'),why:"After two failures with a fluoroquinolone already used or resistant, no empirical option is reliable; the choice should follow susceptibility testing."};
  return{p:'SUSC',al:'LEVO4',why:"After two failures the consensus recommends susceptibility-guided therapy rather than another empirical guess, with levofloxacin quadruple as the nearest option if testing is unavailable."};
 }
 function sup(a){return a.map(function(n){return '<sup>'+n+'</sup>';}).join('');}
@@ -204,28 +215,49 @@ function reg(k,extra){
 }
 function render(){
  var out=document.getElementById('out');
- if(st.attempts===null||st.exposure===null||st.pen===null){out.innerHTML='<div class="box" style="margin-top:12px"><b>Answer the four questions</b>The recommended regimen, the alternative, the susceptibility-testing note and the test-of-cure instruction appear here.</div>';return;}
- var d=decide(st),pen=st.pen==='yes',alt=d.al;
+ if(st.attempts===null||st.drugs.length===0||st.pen===null){out.innerHTML='<div class="box" style="margin-top:12px"><b>Answer the four questions</b>The recommended regimen, the alternative, the susceptibility-testing note and the test-of-cure instruction appear here.</div>';return;}
+ var d=decide(),pen=st.pen==='yes',alt=d.al;
  if(pen&&AMOX[alt])alt='SUSC';
  var h=reg(d.p,'Recommended regimen')+'<div class="box"><b>Why this choice</b>'+d.why+sup(d.wc||[1,2])+'</div>';
  h+='<div class="box alt"><b>Alternative if the first choice is unsuitable</b>'+R[alt].t+' — '+R[alt].s+'<br>'+R[alt].d.map(function(x){return '• '+x[0]+': '+x[1];}).join('<br>')+sup(R[alt].c)+'</div>';
  if(d.altview)h+='<div class="box altview"><b>Alternative view — international consensus</b>'+d.altview+'</div>';
  if(pen)h+='<div class="box warnbox"><b>Penicillin allergy</b>Bismuth quadruple is the recommended option because it contains no amoxicillin.<sup>2</sup> If bismuth is unavailable, confirm the allergy by testing or allergy referral — fewer than 1% of people have a true type 1 IgE-mediated penicillin allergy.<sup>2</sup></div>';
+ h+='<div class="box alt"><b>Vonoprazan instead of a PPI</b>Where vonoprazan is available it can replace the PPI in the regimen above at 20 mg twice daily. P-CAB combinations are superior or non-inferior to PPI-based triple therapy, and superior in resistant infections (Maastricht VI, statement 9)<sup>1</sup>; ACG 2024 lists vonoprazan–amoxicillin dual therapy for 14 days<sup>2</sup>; the 2026 Egyptian consensus supports vonoprazan-based therapy<sup>4</sup>.</div>';
+ if(st.attempts>=1)h+='<div class="box alt"><b>Rescue options if this course fails</b>Rifabutin triple therapy: PPI + rifabutin 50 mg every 8 hours + amoxicillin 1 g every 8 hours for 14 days, where rifabutin is available (ACG 2024)<sup>2</sup>. Or vonoprazan–amoxicillin dual therapy: vonoprazan 20 mg twice daily + amoxicillin 1 g three times daily for 14 days<sup>2,4</sup>, or high-dose PPI–amoxicillin dual therapy: omeprazole 40 mg three times daily + amoxicillin 1 g three times daily<sup>2</sup>. None of these should repeat an antibiotic already failed.</div>';
  h+='<div class="box alt"><b>When to test susceptibility (culture or PCR)</b>'+(d.p==='SUSC'?'This case needs culture with susceptibility testing, or PCR for clarithromycin and levofloxacin resistance, before an antibiotic is chosen; treatment follows the result. Egyptian 2018 requires culture-guided treatment after three failed courses, while Maastricht VI and ACG 2024 recommend susceptibility guidance from the second failure and before any clarithromycin or levofloxacin salvage.<sup>1,2,3</sup>':'Preferred before the first line where your centre offers it, and important after two failures or before using clarithromycin or levofloxacin as salvage.<sup>1,2,3</sup>')+'</div>';
  h+='<div class="box alt"><b>When bismuth quadruple is preferred</b>Clarithromycin resistance above 15% or unknown, penicillin allergy, or failure of a previous clarithromycin-containing course.<sup>1,2</sup></div>';
  h+='<div class="box cure"><b>Test of cure</b>Urea breath test or stool antigen, at least 4 weeks after the last antibiotic or bismuth dose and at least 14 days after stopping the PPI. Serology cannot confirm eradication.<sup>1</sup></div>';
  h+='<div class="box warnbox"><b>Practical cautions</b><ul><li>Tetracycline is contraindicated in pregnancy and in children, and causes photosensitivity.</li><li>Metronidazole: no alcohol during treatment or for 48 hours after.</li><li>Every regimen here is 14 days; shorter courses lower cure rates.<sup>1,5</sup></li><li>If the patient stops for adverse effects, switch regimen rather than repeating the same antibiotic.</li></ul></div>';
  out.innerHTML=h;
 }
-(function(){var h=location.hash.replace('#','');if(!h)return;var o={};h.split('&').forEach(function(p){var kv=p.split('=');if(kv[0])o[kv[0]]=decodeURIComponent(kv[1]||'');});if(o.a===undefined)return;st.attempts=parseInt(o.a,10);st.exposure=o.e||'none';st.pen=o.p||'no';st.res=o.r||'none';document.querySelectorAll('.q').forEach(function(q){var k=q.getAttribute('data-q');var v=String(st[k]);q.querySelectorAll('button').forEach(function(b){if(b.getAttribute('data-v')===v)b.classList.add('on');});});})();
+(function(){var h=location.hash.replace('#','');if(!h)return;var o={};h.split('&').forEach(function(p){var kv=p.split('=');if(kv[0])o[kv[0]]=decodeURIComponent(kv[1]||'');});if(o.a===undefined)return;
+ st.attempts=parseInt(o.a,10);st.pen=o.p||'no';st.res=o.r||'none';
+ var e=(o.e||'none');st.drugs=(e==='none'||e==='')?['none']:e.split('+');
+ document.querySelectorAll('.q').forEach(function(q){
+  var k=q.getAttribute('data-q');
+  if(k==='drugs'){q.querySelectorAll('button').forEach(function(b){if(st.drugs.indexOf(b.getAttribute('data-v'))>-1)b.classList.add('on');});}
+  else{var v=String(st[k]);q.querySelectorAll('button').forEach(function(b){if(b.getAttribute('data-v')===v)b.classList.add('on');});}
+ });
+})();
 document.querySelectorAll('.q').forEach(function(q){
- var key=q.getAttribute('data-q');
+ var key=q.getAttribute('data-q'), multi=q.getAttribute('data-multi')==='1';
  q.querySelectorAll('button').forEach(function(b){
   b.addEventListener('click',function(){
-   q.querySelectorAll('button').forEach(function(x){x.classList.remove('on');});
-   b.classList.add('on');
-   st[key]=b.getAttribute('data-v');
-   if(key==='attempts')st.attempts=parseInt(st.attempts,10);
+   var v=b.getAttribute('data-v');
+   if(multi){
+    if(v==='none'){st.drugs=['none'];}
+    else{
+     var i=st.drugs.indexOf('none');if(i>-1)st.drugs.splice(i,1);
+     var j=st.drugs.indexOf(v);
+     if(j>-1)st.drugs.splice(j,1);else st.drugs.push(v);
+     if(st.drugs.length===0)st.drugs=['none'];
+    }
+    q.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',st.drugs.indexOf(x.getAttribute('data-v'))>-1);});
+   }else{
+    q.querySelectorAll('button').forEach(function(x){x.classList.remove('on');});
+    b.classList.add('on');
+    st[key]=(key==='attempts')?parseInt(v,10):v;
+   }
    render();
   });
  });
