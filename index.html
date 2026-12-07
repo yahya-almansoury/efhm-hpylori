@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H. pylori Treatment Calculator — EFHM</title>
+<meta name="description" content="Prototype decision aid for empirical H. pylori eradication regimens, built on the Maastricht VI/Florence consensus and Egyptian national guidance.">
+<style>
+:root{--ink:#12213f;--teal:#214785;--teal2:#2b5aa8;--gold:#689c3d;--bg:#f5f7fa;--line:#dde3ec;--card:#fff;--muted:#5b6b83}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);direction:ltr;-webkit-text-size-adjust:100%;font-size:15px;line-height:1.5}
+.warn{position:sticky;top:0;z-index:9;background:#7a1f1f;color:#fff;font-size:11px;line-height:1.5;padding:7px 12px;text-align:center;font-weight:600;letter-spacing:.1px}
+header.top{background:#fff;color:var(--ink);padding:13px 16px 15px;border-bottom:3px solid var(--teal);text-align:center}
+.brand{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+.logo{height:58px;width:112px;display:block;background:url(data:image/webp;base64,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) center/contain no-repeat}
+.bname{font-size:11.5px;font-weight:700;line-height:1.4;color:var(--teal)}
+.bname small{display:block;font-size:9.5px;font-weight:400;color:var(--muted);margin-top:1px;line-height:1.45;letter-spacing:.2px}
+h1{font-size:21px;margin:11px 0 4px;line-height:1.3;color:var(--teal);letter-spacing:-.2px}
+.sub{font-size:11.5px;color:var(--muted);margin:0;line-height:1.6}
+main{padding:12px 12px 26px;max-width:520px;margin:0 auto}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:9px;box-shadow:0 1px 2px rgba(13,43,51,.04)}
+.q h2{font-size:13.5px;margin:0 0 10px;display:flex;gap:7px;align-items:center;line-height:1.4;font-weight:700}
+.num{background:var(--teal);color:#fff;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex:0 0 20px}
+.opt-hint{font-size:10.5px;color:var(--muted);font-weight:500;margin-left:auto;text-transform:uppercase;letter-spacing:.4px}
+.opts{display:grid;gap:6px}
+.opts button{font:inherit;font-size:13px;padding:11px 11px;border:1.5px solid var(--line);background:#fbfcfd;border-radius:10px;text-align:left;color:var(--ink);cursor:pointer;transition:.12s;line-height:1.35}
+.opts button:active{transform:scale(.995)}
+.opts button.on{border-color:var(--teal);background:#e9f2f4;font-weight:700;box-shadow:inset 0 0 0 1px var(--teal)}
+.opts.three{grid-template-columns:1fr 1fr 1fr}
+.opts.two{grid-template-columns:1fr 1fr}
+.opts.three button,.opts.two button{text-align:center;font-size:12.5px;padding:11px 6px}
+.res{border:1px solid #cfe0e4;border-radius:14px;overflow:hidden;margin-top:4px;background:#fff;box-shadow:0 2px 10px rgba(13,43,51,.07)}
+.res .head{background:linear-gradient(160deg,#214785 0%,#183463 100%);color:#fff;padding:12px 13px}
+.res .tag{display:inline-block;background:rgba(255,255,255,.16);font-size:10px;padding:3px 8px;border-radius:20px;margin-bottom:6px;letter-spacing:.6px;text-transform:uppercase;font-weight:600}
+.res .head h3{margin:0;font-size:16.5px;line-height:1.35}
+.res .head p{margin:5px 0 0;font-size:11.5px;opacity:.9;line-height:1.5}
+.res .body{padding:11px 13px 13px}
+.drug{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.drug:last-of-type{border-bottom:0}
+.drug b{font-weight:700}
+.drug span{color:var(--muted);font-size:11.5px;line-height:1.45}
+.dur{display:flex;align-items:center;gap:8px;background:#eef5f6;border-radius:9px;padding:9px 11px;font-size:12.5px;margin-top:9px;font-weight:700;color:var(--teal)}
+.dur em{font-style:normal;font-weight:400;color:var(--muted);font-size:11px;margin-left:auto}
+.box{background:#f7fafb;border-left:3px solid var(--gold);padding:9px 11px;border-radius:8px;font-size:12.5px;line-height:1.65;margin-top:9px}
+.box b{display:block;margin-bottom:3px;color:var(--teal);font-size:12px}
+.box.alt{border-left-color:var(--teal2);background:#f2f8f9}
+.box.cure{border-left-color:#2f7d4f;background:#f2f8f4}
+.box.warnbox{border-left-color:#a33;background:#fbf3f3}
+.box ul{margin:4px 0 0;padding-left:16px}
+.box li{margin-bottom:3px}
+.sec{margin:16px 0 8px;font-size:12.5px;font-weight:700;color:var(--teal);display:flex;align-items:center;gap:7px;text-transform:uppercase;letter-spacing:.5px}
+.sec:after{content:"";height:1px;background:var(--line);flex:1}
+.src{font-size:11.5px;line-height:1.75;color:#33484f;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.ref{display:flex;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);align-items:flex-start}
+.ref:last-of-type{border-bottom:0}
+.ref b{flex:0 0 18px;height:18px;border-radius:50%;background:#eef2f9;color:var(--teal);font-size:10.5px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.ref p.rt{margin:0 0 3px;font-size:11.5px;line-height:1.65}
+.ref a{display:block;font-size:10px;color:var(--teal2);text-decoration:none;word-break:break-all;line-height:1.5}
+footer{padding:16px 14px 26px;text-align:center;font-size:10.5px;color:var(--muted);line-height:1.8;border-top:1px solid var(--line);background:#fff}
+footer b{color:var(--teal);font-size:11px}
+sup{font-size:9px;color:var(--teal2);font-weight:700}
+.legend{font-size:10.5px;color:var(--muted);margin:6px 0 0;line-height:1.6}
+@media print{.warn{position:static}.opts button.on{background:#fff}}
+</style>
+</head>
+<body>
+<div class="warn">Prototype decision aid for clinicians. Not a prescription and not a substitute for clinical judgement. Not yet peer-reviewed.</div>
+<header class="top">
+  <div class="brand">
+    <div class="logo" role="img" aria-label="Egyptian Foundation for Helicobacter & Microbiota"></div>
+    <div class="bname">Egyptian Foundation for Helicobacter &amp; Microbiota<small>EFHM · efhmegypt.org</small></div>
+  </div>
+  <h1>H. pylori Treatment Calculator</h1>
+  <p class="sub">Empirical regimen selection by prior treatment, antibiotic exposure and known resistance — prototype v0.1</p>
+</header>
+
+<main>
+  <section class="q" data-q="attempts">
+    <h2><span class="num">1</span> Previous eradication attempts <span class="opt-hint">required</span></h2>
+    <div class="opts three">
+      <button data-v="0">None</button>
+      <button data-v="1">One</button>
+      <button data-v="2">Two or more</button>
+    </div>
+  </section>
+
+  <section class="q" data-q="exposure">
+    <h2><span class="num">2</span> Prior antibiotic exposure relevant to H. pylori <span class="opt-hint">required</span></h2>
+    <div class="opts">
+      <button data-v="none">None</button>
+      <button data-v="clarithro">Clarithromycin</button>
+      <button data-v="metro">Metronidazole</button>
+      <button data-v="levo">Levofloxacin</button>
+      <button data-v="multi">More than one</button>
+    </div>
+  </section>
+
+  <section class="q" data-q="pen">
+    <h2><span class="num">3</span> Penicillin allergy <span class="opt-hint">required</span></h2>
+    <div class="opts two">
+      <button data-v="no">No</button>
+      <button data-v="yes">Yes</button>
+    </div>
+  </section>
+
+  <section class="q" data-q="res">
+    <h2><span class="num">4</span> Known resistance or prior culture <span class="opt-hint">optional</span></h2>
+    <div class="opts">
+      <button data-v="none">None / unknown</button>
+      <button data-v="clarR">Known clarithromycin resistance</button>
+      <button data-v="levoR">Known levofloxacin resistance</button>
+    </div>
+  </section>
+
+  <section id="out" aria-live="polite"></section>
+
+  <div class="sec">References</div>
+  <div class="src">
+    <div class="ref"><b>1</b><div><p class="rt">Maastricht VI/Florence consensus report on the management of <i>H. pylori</i> infection — Malfertheiner et al., <i>Gut</i> 2022;71:1724–1762</p><a href="https://gut.bmj.com/content/71/9/1724" target="_blank" rel="noopener">gut.bmj.com/content/71/9/1724</a></div></div>
+    <div class="ref"><b>2</b><div><p class="rt">ACG Clinical Guideline: Treatment of <i>Helicobacter pylori</i> Infection — Chey et al., <i>Am J Gastroenterol</i> 2024</p><a href="https://journals.lww.com/ajg/fulltext/10.14309/ajg.0000000000002968" target="_blank" rel="noopener">journals.lww.com/ajg/fulltext/10.14309/ajg.0000000000002968</a></div></div>
+    <div class="ref"><b>3</b><div><p class="rt">Egyptian recommendations for management of <i>H. pylori</i> infection: 2018 report — Alboraie et al., <i>Arab J Gastroenterol</i> 2019;20:175–179</p><a href="https://doi.org/10.1016/j.ajg.2019.09.001" target="_blank" rel="noopener">doi.org/10.1016/j.ajg.2019.09.001</a></div></div>
+    <div class="ref"><b>4</b><div><p class="rt">Consensus Recommendations for the Management of <i>H. pylori</i> in Egypt: A 2026 Report — <i>Dig Dis</i> 2026</p><a href="https://karger.com/ddi/article-abstract/doi/10.1159/000553178/951976" target="_blank" rel="noopener">karger.com/ddi/article-abstract/doi/10.1159/000553178/951976</a></div></div>
+    <div class="ref"><b>5</b><div><p class="rt">V Spanish Consensus Conference on <i>H. pylori</i> infection treatment (dose and duration table) — <i>Gastroenterol Hepatol</i> 2021</p><a href="https://www.elsevier.es/en-revista-gastroenterologia-hepatologia-english-edition--382-articulo-v-spanish-consensus-conference-on-S2444382421002108" target="_blank" rel="noopener">elsevier.es/en-revista-gastroenterologia-hepatologia-english-edition--382-articulo-v-spanish-consensus-conference-on-S2444382421002108</a></div></div>
+    <div class="ref"><b>6</b><div><p class="rt">Comparison of worldwide guidelines (includes the Egyptian 2018 statements and bismuth quadruple dosing) — <i>Gut</i> 2025, supplementary material</p><a href="https://gut.bmj.com/content/gutjnl/early/2025/07/10/gutjnl-2025-335523" target="_blank" rel="noopener">gut.bmj.com/content/gutjnl/early/2025/07/10/gutjnl-2025-335523</a></div></div>
+    <div class="ref"><b>7</b><div><p class="rt">Egyptian antimicrobial resistance data in <i>H. pylori</i> (Al-Azhar) — El-Gazzar et al.</p><a href="https://journals.ekb.eg/article_120649_0.html" target="_blank" rel="noopener">journals.ekb.eg/article_120649_0.html</a></div></div>
+    <p class="legend">Small superscript numbers after a statement refer to the numbered reference above.</p>
+  </div>
+</main>
+
+<footer>
+  <div class="logo" style="height:32px;width:62px;opacity:.92;margin:0 auto 6px"></div>
+  <b>Published by the Egyptian Foundation for Helicobacter &amp; Microbiota (EFHM)</b><br>
+  Prototype — version 0.1 — December 2026<br>
+  Not a prescription and not a substitute for clinical judgement. Not yet peer-reviewed.
+</footer>
+<script>
+(function(){
+"use strict";
+var R={
+BQT:{t:"Bismuth quadruple therapy",s:"Bismuth + tetracycline + metronidazole + PPI — first choice where clarithromycin resistance is high or unknown",c:[1,5,6],
+ d:[["Proton pump inhibitor: esomeprazole 20 mg or omeprazole 20 mg","Twice daily, 30–60 min before meals"],
+    ["Bismuth subcitrate","120 mg four times daily (or 240 mg twice daily)"],
+    ["Tetracycline","500 mg four times daily"],
+    ["Metronidazole","500 mg three times daily"]]},
+CONC:{t:"Concomitant quadruple therapy (no bismuth)",s:"Alternative when bismuth is unavailable — not suitable in penicillin allergy",c:[1,5],
+ d:[["Proton pump inhibitor (standard dose)","Twice daily, before meals"],
+    ["Amoxicillin","1 g twice daily"],
+    ["Clarithromycin","500 mg twice daily"],
+    ["Metronidazole or tinidazole","500 mg twice daily"]]},
+CLAR3:{t:"Clarithromycin triple therapy",s:"Only where local clarithromycin resistance is below 15% and there is no prior macrolide exposure",c:[1,3,5],
+ d:[["Proton pump inhibitor (standard or double dose)","Twice daily, before meals"],
+    ["Amoxicillin","1 g twice daily"],
+    ["Clarithromycin","500 mg twice daily"]]},
+LEVO4:{t:"Levofloxacin–bismuth quadruple therapy",s:"Second line after failure of a clarithromycin-containing course — not if levofloxacin resistance is known",c:[5],
+ d:[["Proton pump inhibitor (standard dose)","Twice daily, before meals"],
+    ["Amoxicillin","1 g twice daily"],
+    ["Levofloxacin","500 mg once daily"],
+    ["Bismuth subcitrate","240 mg twice daily"]]},
+LEVO3:{t:"Levofloxacin triple therapy",s:"Protocol used in Egyptian studies — alternative to bismuth quadruple when bismuth is unavailable",c:[7],
+ d:[["Esomeprazole","20 mg twice daily, before meals"],
+    ["Amoxicillin","1 g twice daily"],
+    ["Levofloxacin","500 mg once daily"]]},
+HDDT:{t:"High-dose dual therapy (PPI + amoxicillin)",s:"Alternative when bismuth and tetracycline are unavailable — trial results vary",c:[2],
+ d:[["Omeprazole","40 mg three times daily (the dose studied)"],
+    ["Amoxicillin","1 g three times daily"]]},
+RIFA:{t:"Rifabutin triple therapy",s:"If rifabutin is available — after more than one failure; not for penicillin allergy",c:[2],
+ d:[["Proton pump inhibitor","Twice daily"],
+    ["Rifabutin","50 mg every 8 hours (150 mg/day)"],
+    ["Amoxicillin","1 g every 8 hours (3 g/day)"]]},
+SUSC:{t:"Susceptibility-guided therapy",s:"Not a fixed regimen — chosen after culture or PCR resistance testing",c:[1,2,3],
+ d:[["Culture with susceptibility testing, or PCR for clarithromycin and levofloxacin resistance","Before the antibiotic is chosen"],
+    ["Then a regimen built on the susceptibility result","14 days"]]}
+};
+var AMOX={CONC:1,CLAR3:1,LEVO4:1,LEVO3:1,HDDT:1,RIFA:1};
+var st={attempts:null,exposure:null,pen:null,res:'none'};
+function decide(s){
+ var a=s.attempts,e=s.exposure,pen=s.pen,r=s.res;
+ if(a===0){
+  if(r==='clarR')return{p:'BQT',al:'CONC',why:"Known clarithromycin resistance makes any clarithromycin-containing regimen unreliable; bismuth quadruple is the recommended first-line choice where resistance is high or unknown."};
+  if(e==='clarithro')return{p:'BQT',al:'LEVO4',why:"Prior macrolide exposure predicts clarithromycin resistance, and bismuth quadruple does not depend on clarithromycin."};
+  if(e==='multi')return{p:'BQT',al:'SUSC',why:"With more than one relevant antibiotic already used, a single empirical choice is weaker, and susceptibility testing changes the decision."};
+  if(e==='metro')return{p:'BQT',al:'CONC',why:"Bismuth quadruple partly overcomes metronidazole resistance, but prior metronidazole use lowers the expected cure rate."};
+  if(e==='levo')return{p:'BQT',al:'CONC',why:"A fluoroquinolone has already been used, so keep it for later lines and start with bismuth quadruple."};
+  return{p:'BQT',al:'CONC',why:"Clarithromycin resistance in Egypt is high or unknown, so bismuth quadruple comes first. Clarithromycin triple remains reasonable only where local resistance is below 15%."};
+ }
+ if(a===1){
+  if(e==='levo'||r==='levoR')return{p:'BQT',al:'SUSC',why:"The fluoroquinolone has already been used or resistance is known, so avoid it and use bismuth quadruple, with culture where possible."};
+  if(e==='multi')return{p:'SUSC',al:'BQT',why:"More than one antibiotic has already been used: start with culture and susceptibility testing, with bismuth quadruple as the nearest empirical fallback."};
+  return{p:'BQT',al:'LEVO4',why:"After failure of a first clarithromycin-containing course, the consensus recommends bismuth quadruple as second line, with levofloxacin quadruple as the alternative."};
+ }
+ if(e==='levo'||r==='levoR')return{p:'SUSC',al:'BQT',why:"After two failures with a fluoroquinolone already used or resistant, no empirical option is reliable; the choice should follow susceptibility testing."};
+ return{p:'SUSC',al:'LEVO4',why:"After two failures the consensus recommends susceptibility-guided therapy rather than another empirical guess, with levofloxacin quadruple as the nearest option if testing is unavailable."};
+}
+function sup(a){return a.map(function(n){return '<sup>'+n+'</sup>';}).join('');}
+function reg(k,extra){
+ var r=R[k];
+ var h='<div class="res"><div class="head"><span class="tag">'+extra+'</span><h3>'+r.t+'</h3><p>'+r.s+'</p></div><div class="body">';
+ r.d.forEach(function(x){h+='<div class="drug"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';});
+ h+='<div class="dur">'+(k==='SUSC'?'Duration: per susceptibility result (guided regimens are usually 14 days)':'Duration: 14 days')+' <em>Sources: '+r.c.join(', ')+'</em></div>';
+ return h+'</div></div>';
+}
+function render(){
+ var out=document.getElementById('out');
+ if(st.attempts===null||st.exposure===null||st.pen===null){out.innerHTML='<div class="box" style="margin-top:12px"><b>Answer the four questions</b>The recommended regimen, the alternative, the susceptibility-testing note and the test-of-cure instruction appear here.</div>';return;}
+ var d=decide(st),pen=st.pen==='yes',alt=d.al;
+ if(pen&&AMOX[alt])alt='SUSC';
+ var h=reg(d.p,'Recommended regimen')+'<div class="box"><b>Why this choice</b>'+d.why+sup([1,2])+'</div>';
+ h+='<div class="box alt"><b>Alternative if the first choice is unsuitable</b>'+R[alt].t+' — '+R[alt].s+'<br>'+R[alt].d.map(function(x){return '• '+x[0]+': '+x[1];}).join('<br>')+sup(R[alt].c)+'</div>';
+ if(st.attempts===0&&st.exposure==='none')h+='<div class="box alt"><b>The guidelines do not fully agree on first line</b>Egyptian 2018 guidance still recommends 14-day clarithromycin triple as first line in patients without prior macrolide exposure<sup>3,6</sup>, while Maastricht VI and ACG 2024 favour bismuth quadruple where clarithromycin resistance is high (over 15%) or unknown<sup>1,2</sup>, and the 2026 Egyptian consensus expands bismuth-based regimens<sup>4</sup>. This page leans to bismuth quadruple.</div>';
+ if(pen)h+='<div class="box warnbox"><b>Penicillin allergy</b>Bismuth quadruple is the recommended option because it contains no amoxicillin.<sup>2</sup> If bismuth is unavailable, confirm the allergy by testing or allergy referral — fewer than 1% of people have a true type 1 IgE-mediated penicillin allergy.<sup>2</sup></div>';
+ h+='<div class="box alt"><b>When to test susceptibility (culture or PCR)</b>'+(d.p==='SUSC'?'This case needs culture with susceptibility testing, or PCR for clarithromycin and levofloxacin resistance, before an antibiotic is chosen; treatment follows the result.<sup>1,2</sup>':'Preferred before the first line where your centre offers it, and important after two failures or before using clarithromycin or levofloxacin as salvage.<sup>1,2,3</sup>')+'</div>';
+ h+='<div class="box alt"><b>When bismuth quadruple is preferred</b>Clarithromycin resistance above 15% or unknown, penicillin allergy, or failure of a previous clarithromycin-containing course.<sup>1,2</sup></div>';
+ h+='<div class="box cure"><b>Test of cure</b>Urea breath test or stool antigen, at least 4 weeks after the last antibiotic or bismuth dose and at least 14 days after stopping the PPI. Serology cannot confirm eradication.<sup>1</sup></div>';
+ h+='<div class="box warnbox"><b>Practical cautions</b><ul><li>Tetracycline is contraindicated in pregnancy and in children, and causes photosensitivity.</li><li>Metronidazole: no alcohol during treatment or for 48 hours after.</li><li>Every regimen here is 14 days; shorter courses lower cure rates.<sup>1,5</sup></li><li>If the patient stops for adverse effects, switch regimen rather than repeating the same antibiotic.</li></ul></div>';
+ out.innerHTML=h;
+}
+(function(){var h=location.hash.replace('#','');if(!h)return;var o={};h.split('&').forEach(function(p){var kv=p.split('=');if(kv[0])o[kv[0]]=decodeURIComponent(kv[1]||'');});if(o.a===undefined)return;st.attempts=parseInt(o.a,10);st.exposure=o.e||'none';st.pen=o.p||'no';st.res=o.r||'none';document.querySelectorAll('.q').forEach(function(q){var k=q.getAttribute('data-q');var v=String(st[k]);q.querySelectorAll('button').forEach(function(b){if(b.getAttribute('data-v')===v)b.classList.add('on');});});})();
+document.querySelectorAll('.q').forEach(function(q){
+ var key=q.getAttribute('data-q');
+ q.querySelectorAll('button').forEach(function(b){
+  b.addEventListener('click',function(){
+   q.querySelectorAll('button').forEach(function(x){x.classList.remove('on');});
+   b.classList.add('on');
+   st[key]=b.getAttribute('data-v');
+   if(key==='attempts')st.attempts=parseInt(st.attempts,10);
+   render();
+  });
+ });
+});
+render();
+})();
+</script>
+</body>
+</html>
