@@ -10,6 +10,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{font-family:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);direction:ltr;-webkit-text-size-adjust:100%;font-size:15px;line-height:1.5}
+.build{display:inline-block;margin-left:4px;padding:1px 5px;border:1px solid rgba(255,255,255,.55);border-radius:4px;font-size:9.5px;font-weight:600;letter-spacing:.3px;white-space:nowrap}
 .warn{position:sticky;top:0;z-index:9;background:#7a1f1f;color:#fff;font-size:11px;line-height:1.5;padding:7px 12px;text-align:center;font-weight:600;letter-spacing:.1px}
 header.top{background:#fff;color:var(--ink);padding:13px 16px 15px;border-bottom:3px solid var(--teal);text-align:center}
 .brand{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
@@ -66,7 +67,7 @@ sup{font-size:9px;color:var(--teal2);font-weight:700}
 </style>
 </head>
 <body>
-<div class="warn">Prototype decision aid for clinicians. Not a prescription and not a substitute for clinical judgement. Not yet peer-reviewed.</div>
+<div class="warn">Prototype decision aid for clinicians. Not a prescription and not a substitute for clinical judgement. Not yet peer-reviewed. <span class="build" id="build">v1.4 · build 8 Dec 2026, 00:12 EET</span></div>
 <header class="top">
   <div class="brand">
     <div class="logo" role="img" aria-label="Egyptian Foundation for Helicobacter & Microbiota"></div>
@@ -206,19 +207,16 @@ function blocked(){
  if(has('rifa'))b.rifa='already used';
  if(bisInFailedCourse())b.bis='it was part of a failed eradication course';
  if(st.pen==='yes')b.amox='penicillin allergy';
- /* at one or more previous courses the exposure is a failed course, so do not repeat those drugs */
- if(st.attempts>=1){
-  if(has('metro'))b.metro='it was part of a failed eradication course';
-  if(has('tetra'))b.tetra='it was part of a failed eradication course';
- }
+ if(has('metro'))b.metro='already used, and metronidazole resistance persists';
+ /* tetracycline is deliberately not blocked: resistance to it is rare, so it can be reused after a failed course */
  return b;
 }
 function reused(){
  var r=[];
  if(has('amox')&&st.pen!=='yes')r.push('amoxicillin');
+ if(has('tetra'))r.push('tetracycline');
  if(st.attempts===0){
   if(has('metro'))r.push('metronidazole/tinidazole');
-  if(has('tetra'))r.push('tetracycline');
   if(has('bismuth'))r.push('bismuth');
  }
  if(has('bismuth')&&st.attempts>=1&&st.bisreason==='other')r.push('bismuth');
@@ -288,7 +286,7 @@ function reuseBox(d){
  if(d.excl.length)parts.push('<b>Not reused:</b> '+d.excl.join('; ')+'.');
  if(d.reuse.length){
   var r=d.reuse.slice(),w=[];
-  if(r.indexOf('amoxicillin')>-1)w.push('resistance to amoxicillin is rare, so it can be used again (Maastricht VI, Gut 2022)');
+  if(r.indexOf('amoxicillin')>-1||r.indexOf('tetracycline')>-1)w.push('resistance to amoxicillin and to tetracycline is rare, so they can be used again (Maastricht VI, Gut 2022)');
   var others=r.filter(function(x){return x!=='amoxicillin';});
   if(others.length)w.push('use for another indication is not a failure of that drug, and bismuth does not create the resistance that antibiotics do');
   parts.push('<b>Reused although used before:</b> '+r.join(', ')+' — '+w.join('; ')+'.');
