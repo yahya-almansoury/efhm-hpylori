@@ -77,7 +77,7 @@ sup{font-size:9px;color:var(--teal2);font-weight:700}
 </style>
 </head>
 <body>
-<div class="warn">Prototype decision aid for clinicians. Not a prescription and not a substitute for clinical judgement. Not yet peer-reviewed. <span class="build" id="build">v1.5 · build 8 Dec 2026, 01:09 EET</span></div>
+<div class="warn">Prototype decision aid for clinicians. Not a prescription and not a substitute for clinical judgement. Not yet peer-reviewed. <span class="build" id="build">v1.5 · build 8 Dec 2026, 01:16 EET</span></div>
 <header class="top">
   <div class="brand">
     <div class="logo" role="img" aria-label="Egyptian Foundation for Helicobacter & Microbiota"></div>
@@ -227,7 +227,7 @@ var REGDRUGS={BQT:['bis','tetra','metro'],CONC:['amox','clar','metro'],CLAR3:['a
 var NM={amox:'amoxicillin',clar:'clarithromycin',metro:'metronidazole/tinidazole',tetra:'tetracycline',levo:'levofloxacin',rifa:'rifabutin',bis:'bismuth'};
 var st={age:'',gender:null,attempts:null,drugs:[],pen:null,res:'none',bisreason:null};
 var ENDPOINT='https://script.google.com/macros/s/AKfycbz7YxS2mL0OWnZzIQg8wJFLj9mW8WaL8hF5zoyqgaNet27JZM4mRFRXz1QoPtggXg0bCw/exec';
-var BUILD='v1.5 · build 8 Dec 2026, 01:09 EET';
+var BUILD='v1.5 · build 8 Dec 2026, 01:16 EET';
 var DRAFT='efhm-hp-case-draft';
 function has(k){return st.drugs.indexOf(k)>-1;}
 
@@ -381,6 +381,7 @@ function resetCase(){
 }
 function saveCase(btn){
  var p=payload();
+ if(!p.age&&!p.gender&&p.attempts===null&&(!p.drugs||p.drugs.length===0)&&!p.pen){toast('Nothing entered yet. Fill in at least the age and gender.');return;}
  btn.disabled=true;btn.textContent='Saving...';
  var finish=function(msg,reset){
   btn.disabled=false;btn.textContent='Save and exit';
