@@ -10,6 +10,11 @@
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{font-family:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);direction:ltr;-webkit-text-size-adjust:100%;font-size:15px;line-height:1.5}
+.agewrap input{font:inherit;font-size:15px;padding:11px 12px;width:100%;border:1.5px solid var(--line);border-radius:10px;background:#fbfcfd;color:var(--ink);box-sizing:border-box}
+.saveexit{display:block;width:100%;margin-top:9px;font:inherit;font-size:12px;font-weight:600;padding:9px;border:1px dashed var(--line);background:#fff;color:var(--teal);border-radius:9px;cursor:pointer}
+.saveexit:active{background:#eef5f6}
+.toast{position:fixed;left:12px;right:12px;bottom:14px;background:#12213f;color:#fff;font-size:12.5px;line-height:1.4;padding:11px 13px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;transform:translateY(8px);transition:.25s;z-index:40;text-align:center;pointer-events:none}
+.toast.on{opacity:1;transform:none}
 .build{display:inline-block;margin-left:4px;padding:1px 5px;border:1px solid rgba(255,255,255,.55);border-radius:4px;font-size:9.5px;font-weight:600;letter-spacing:.3px;white-space:nowrap}
 .warn{position:sticky;top:0;z-index:9;background:#7a1f1f;color:#fff;font-size:11px;line-height:1.5;padding:7px 12px;text-align:center;font-weight:600;letter-spacing:.1px}
 header.top{background:#fff;color:var(--ink);padding:13px 16px 15px;border-bottom:3px solid var(--teal);text-align:center}
@@ -67,7 +72,7 @@ sup{font-size:9px;color:var(--teal2);font-weight:700}
 </style>
 </head>
 <body>
-<div class="warn">Prototype decision aid for clinicians. Not a prescription and not a substitute for clinical judgement. Not yet peer-reviewed. <span class="build" id="build">v1.4 · build 8 Dec 2026, 00:12 EET</span></div>
+<div class="warn">Prototype decision aid for clinicians. Not a prescription and not a substitute for clinical judgement. Not yet peer-reviewed. <span class="build" id="build">v1.5 · build 8 Dec 2026, 00:48 EET</span></div>
 <header class="top">
   <div class="brand">
     <div class="logo" role="img" aria-label="Egyptian Foundation for Helicobacter & Microbiota"></div>
@@ -78,17 +83,34 @@ sup{font-size:9px;color:var(--teal2);font-weight:700}
 </header>
 
 <main>
+  <section class="q" data-q="age">
+    <h2><span class="num">1</span> Age <span class="opt-hint">registry field</span></h2>
+    <div class="agewrap"><input id="ageInput" type="number" inputmode="numeric" min="1" max="120" placeholder="Years"></div>
+    <button class="saveexit" data-save="1" type="button">Save and exit</button>
+  </section>
+
+  <section class="q" data-q="gender">
+    <h2><span class="num">2</span> Gender <span class="opt-hint">registry field</span></h2>
+    <div class="opts two">
+      <button data-v="male">Male</button>
+      <button data-v="female">Female</button>
+    </div>
+    <button class="saveexit" data-save="1" type="button">Save and exit</button>
+  </section>
+
   <section class="q" data-q="attempts">
-    <h2><span class="num">1</span> Previous eradication attempts <span class="opt-hint">required</span></h2>
+    <h2><span class="num">3</span> Previous eradication attempts <span class="opt-hint">required</span></h2>
     <div class="opts three">
       <button data-v="0">None</button>
       <button data-v="1">One</button>
       <button data-v="2">Two or more</button>
     </div>
+  
+    <button class="saveexit" data-save="1" type="button">Save and exit</button>
   </section>
 
   <section class="q" data-q="drugs" data-multi="1">
-    <h2><span class="num">2</span> Prior antibiotic exposure relevant to H. pylori <span class="opt-hint">select all that apply</span></h2>
+    <h2><span class="num">4</span> Prior antibiotic exposure relevant to H. pylori <span class="opt-hint">select all that apply</span></h2>
     <div class="opts">
       <button data-v="none">None</button>
       <button data-v="amox">Amoxicillin</button>
@@ -99,31 +121,39 @@ sup{font-size:9px;color:var(--teal2);font-weight:700}
       <button data-v="rifa">Rifabutin</button>
       <button data-v="bismuth">Bismuth</button>
     </div>
+  
+    <button class="saveexit" data-save="1" type="button">Save and exit</button>
   </section>
 
   <section class="q" id="qbis" data-q="bisreason" style="display:none">
-    <h2><span class="num">2b</span> Was that bismuth part of a previous H. pylori eradication course? <span class="opt-hint">bismuth selected</span></h2>
+    <h2><span class="num">4b</span> Was that bismuth part of a previous H. pylori eradication course? <span class="opt-hint">bismuth selected</span></h2>
     <div class="opts">
       <button data-v="course">Yes — it was in a failed eradication course</button>
       <button data-v="other">No — it was for another indication</button>
     </div>
+  
+    <button class="saveexit" data-save="1" type="button">Save and exit</button>
   </section>
 
   <section class="q" data-q="pen">
-    <h2><span class="num">3</span> Penicillin allergy <span class="opt-hint">required</span></h2>
+    <h2><span class="num">5</span> Penicillin allergy <span class="opt-hint">required</span></h2>
     <div class="opts two">
       <button data-v="no">No</button>
       <button data-v="yes">Yes</button>
     </div>
+  
+    <button class="saveexit" data-save="1" type="button">Save and exit</button>
   </section>
 
   <section class="q" data-q="res">
-    <h2><span class="num">4</span> Known resistance or prior culture <span class="opt-hint">optional</span></h2>
+    <h2><span class="num">6</span> Known resistance or prior culture <span class="opt-hint">optional</span></h2>
     <div class="opts">
       <button data-v="none">None / unknown</button>
       <button data-v="clarR">Known clarithromycin resistance</button>
       <button data-v="levoR">Known levofloxacin resistance</button>
     </div>
+  
+    <button class="saveexit" data-save="1" type="button">Save and exit</button>
   </section>
 
   <section id="out" aria-live="polite"></section>
@@ -191,7 +221,10 @@ SUSC:{t:"Susceptibility-guided therapy",s:"Not a fixed regimen — chosen after 
 var AMOX={CONC:1,CLAR3:1,LEVO4:1,LEVO3:1,HDDT:1,RIFA:1,VONO:1};
 var REGDRUGS={BQT:['bis','tetra','metro'],CONC:['amox','clar','metro'],CLAR3:['amox','clar'],LEVO4:['amox','levo','bis'],LEVO3:['amox','levo'],VONO:['amox'],HDDT:['amox'],RIFA:['rifa','amox'],SUSC:[]};
 var NM={amox:'amoxicillin',clar:'clarithromycin',metro:'metronidazole/tinidazole',tetra:'tetracycline',levo:'levofloxacin',rifa:'rifabutin',bis:'bismuth'};
-var st={attempts:null,drugs:[],pen:null,res:'none',bisreason:null};
+var st={age:'',gender:null,attempts:null,drugs:[],pen:null,res:'none',bisreason:null};
+var ENDPOINT='https://script.google.com/macros/s/AKfycbz7YxS2mL0OWnZzIQg8wJFLj9mW8WaL8hF5zoyqgaNet27JZM4mRFRXz1QoPtggXg0bCw/exec';
+var BUILD='v1.5 · build 8 Dec 2026, 00:48 EET';
+var DRAFT='efhm-hp-case-draft';
 function has(k){return st.drugs.indexOf(k)>-1;}
 
 /* Which drugs may not come back in a regimen, and which may be reused with a note. */
@@ -294,7 +327,70 @@ function reuseBox(d){
  if(!parts.length)return '';
  return '<div class="box alt"><b>What was excluded, and why</b>'+parts.join('<br>')+'</div>';
 }
+function toast(msg){
+ var t=document.getElementById('toast');
+ if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t);}
+ t.textContent=msg;t.classList.add('on');
+ clearTimeout(window.__toastT);window.__toastT=setTimeout(function(){t.classList.remove('on');},4600);
+}
+function saveDraft(){
+ try{localStorage.setItem(DRAFT,JSON.stringify({age:st.age,gender:st.gender,attempts:st.attempts,drugs:st.drugs,pen:st.pen,res:st.res,bisreason:st.bisreason}));}catch(e){}
+}
+function loadDraft(){
+ try{
+  var raw=localStorage.getItem(DRAFT);if(!raw)return;
+  var o=JSON.parse(raw);if(!o)return;
+  if(o.age)st.age=o.age;
+  if(o.gender)st.gender=o.gender;
+  if(o.attempts===0||o.attempts)st.attempts=o.attempts;
+  if(o.drugs&&o.drugs.length)st.drugs=o.drugs;
+  if(o.pen)st.pen=o.pen;
+  if(o.res)st.res=o.res;
+  if(o.bisreason)st.bisreason=o.bisreason;
+ }catch(e){}
+}
+function clearDraft(){try{localStorage.removeItem(DRAFT);}catch(e){}}
+function syncUI(){
+ document.querySelectorAll('.q').forEach(function(q){
+  var k=q.getAttribute('data-q');
+  if(k==='age'){var i=q.querySelector('input');if(i)i.value=st.age||'';return;}
+  if(k==='drugs'){q.querySelectorAll('button[data-v]').forEach(function(b){b.classList.toggle('on',st.drugs.indexOf(b.getAttribute('data-v'))>-1);});return;}
+  var v=(k==='bisreason')?(st.bisreason||''):((st[k]===null||st[k]===undefined)?'':String(st[k]));
+  q.querySelectorAll('button[data-v]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===v);});
+ });
+}
+function payload(){
+ var d=null;
+ if(st.attempts!==null&&st.drugs.length&&st.pen!==null){d=decide();}
+ return {caseId:'c'+Date.now().toString(36),build:BUILD,age:st.age,gender:st.gender||'',
+  attempts:st.attempts,drugs:st.drugs.filter(function(k){return k!=='none';}),
+  bisReason:st.bisreason||'',pen:st.pen||'',res:st.res||'none',
+  primary:d?R[d.p].t:'',alternative:(d&&d.al)?R[d.al].t:'',
+  complete:!!(d&&st.age&&st.gender)};
+}
+function resetCase(){
+ st={age:'',gender:null,attempts:null,drugs:[],pen:null,res:'none',bisreason:null};
+ clearDraft();
+ if(location.hash){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
+ render();syncUI();
+ try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){window.scrollTo(0,0);}
+}
+function saveCase(btn){
+ var p=payload(),done=false;
+ btn.disabled=true;btn.textContent='Saving...';
+ window.hpSaved=function(r){
+  if(done)return;done=true;btn.disabled=false;btn.textContent='Save and exit';
+  if(r&&r.ok){resetCase();toast('Case saved. Ready for the next one.');}
+  else{toast('Could not save. Your answers are still on this page.');}
+ };
+ var sc=document.createElement('script');
+ sc.src=ENDPOINT+'?cb=hpSaved&t='+Date.now()+'&d='+encodeURIComponent(JSON.stringify(p));
+ sc.onerror=function(){if(done)return;done=true;btn.disabled=false;btn.textContent='Save and exit';toast('Could not reach the server. Your answers are still on this page.');};
+ document.body.appendChild(sc);
+ setTimeout(function(){if(!done){done=true;btn.disabled=false;btn.textContent='Save and exit';toast('No answer from the server. Your answers are still on this page.');}},15000);
+}
 function render(){
+ syncUI();
  var out=document.getElementById('out');
  var qb=document.getElementById('qbis');
  if(qb){
@@ -327,6 +423,7 @@ function render(){
  h+='<div class="box warnbox"><b>Practical cautions</b><ul><li>Tetracycline is contraindicated in pregnancy and in children, and causes photosensitivity.</li><li>Metronidazole: no alcohol during treatment or for 48 hours after.</li><li>Every regimen here is 14 days; shorter courses lower cure rates.<sup>1,5</sup></li><li>If the patient stops for adverse effects, switch regimen rather than repeating the same antibiotic.</li></ul></div>';
  out.innerHTML=h;
 }
+loadDraft();
 (function(){var h=location.hash.replace('#','');if(!h)return;var o={};h.split('&').forEach(function(p){var kv=p.split('=');if(kv[0])o[kv[0]]=decodeURIComponent(kv[1]||'');});if(o.a===undefined)return;
  st.attempts=parseInt(o.a,10);st.pen=o.p||'no';st.res=o.r||'none';
  if(o.br)st.bisreason=o.br;
@@ -338,9 +435,14 @@ function render(){
   else{var v=String(st[k]);q.querySelectorAll('button').forEach(function(b){if(b.getAttribute('data-v')===v)b.classList.add('on');});}
  });
 })();
+document.querySelectorAll('.q button.saveexit').forEach(function(b){
+ b.addEventListener('click',function(){saveCase(b);});
+});
+var ageInput=document.getElementById('ageInput');
+if(ageInput){ageInput.addEventListener('input',function(){st.age=ageInput.value.replace(/[^0-9]/g,'');saveDraft();});}
 document.querySelectorAll('.q').forEach(function(q){
  var key=q.getAttribute('data-q'), multi=q.getAttribute('data-multi')==='1';
- q.querySelectorAll('button').forEach(function(b){
+ q.querySelectorAll('button[data-v]').forEach(function(b){
   b.addEventListener('click',function(){
    var v=b.getAttribute('data-v');
    if(multi){
@@ -357,7 +459,7 @@ document.querySelectorAll('.q').forEach(function(q){
     b.classList.add('on');
     st[key]=(key==='attempts')?parseInt(v,10):v;
    }
-   render();
+   render();saveDraft();
   });
  });
 });
