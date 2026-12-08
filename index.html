@@ -29,6 +29,7 @@ header.top{background:#fff;color:var(--ink);padding:13px 16px 15px;border-bottom
 .bname small{display:block;font-size:9.5px;font-weight:400;color:var(--muted);margin-top:1px;line-height:1.45;letter-spacing:.2px}
 h1{font-size:21px;margin:11px 0 4px;line-height:1.3;color:var(--teal);letter-spacing:-.2px}
 .sub{font-size:11.5px;color:var(--muted);margin:0;line-height:1.6}
+.adultline{display:inline-block;margin:9px 0 0;padding:4px 11px;border:1px solid var(--teal);border-radius:999px;color:var(--teal);font-size:11px;font-weight:700;letter-spacing:.2px}
 main{padding:12px 12px 26px;max-width:520px;margin:0 auto}
 .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:9px;box-shadow:0 1px 2px rgba(13,43,51,.04)}
 .q h2{font-size:13.5px;margin:0 0 10px;display:flex;gap:7px;align-items:center;line-height:1.4;font-weight:700}
@@ -77,7 +78,7 @@ sup{font-size:9px;color:var(--teal2);font-weight:700}
 </style>
 </head>
 <body>
-<div class="warn">Prototype decision aid for clinicians. Not a prescription and not a substitute for clinical judgement. Not yet peer-reviewed. <span class="build" id="build">v1.5 · build 8 Dec 2026, 01:16 EET</span></div>
+<div class="warn">Prototype decision aid for clinicians. For adults 18 years and older. Not a prescription and not a substitute for the treating doctor's assessment. Not yet peer-reviewed. <span class="build" id="build">v1.5 · build 8 Dec 2026, 15:11 EET</span></div>
 <header class="top">
   <div class="brand">
     <div class="logo" role="img" aria-label="Egyptian Foundation for Helicobacter & Microbiota"></div>
@@ -85,12 +86,13 @@ sup{font-size:9px;color:var(--teal2);font-weight:700}
   </div>
   <h1>H. pylori Treatment Calculator</h1>
   <p class="sub">Empirical regimen selection by prior treatment, antibiotic exposure and known resistance — prototype v0.1</p>
+  <p class="adultline">For adults 18 years and older only</p>
 </header>
 
 <main>
   <section class="q" data-q="age">
-    <h2><span class="num">1</span> Age <span class="opt-hint">registry field</span></h2>
-    <div class="agewrap"><input id="ageInput" type="number" inputmode="numeric" min="1" max="120" placeholder="Years"></div>
+    <h2><span class="num">1</span> Age <span class="opt-hint">registry field · adults 18+</span></h2>
+    <div class="agewrap"><input id="ageInput" type="number" inputmode="numeric" min="18" max="120" placeholder="Years (18 or older)"></div>
   </section>
 
   <section class="q" data-q="gender">
@@ -179,7 +181,7 @@ sup{font-size:9px;color:var(--teal2);font-weight:700}
   <div class="logo" style="height:32px;width:62px;opacity:.92;margin:0 auto 6px"></div>
   <b>Published by the Egyptian Foundation for Helicobacter &amp; Microbiota (EFHM)</b><br>
   Prototype — version 0.1 — December 2026<br>
-  Not a prescription and not a substitute for clinical judgement. Not yet peer-reviewed.
+  For adults 18 years and older. Not a prescription and not a substitute for the treating doctor's assessment. Not yet peer-reviewed.
 </footer>
 <script>
 (function(){
@@ -227,7 +229,7 @@ var REGDRUGS={BQT:['bis','tetra','metro'],CONC:['amox','clar','metro'],CLAR3:['a
 var NM={amox:'amoxicillin',clar:'clarithromycin',metro:'metronidazole/tinidazole',tetra:'tetracycline',levo:'levofloxacin',rifa:'rifabutin',bis:'bismuth'};
 var st={age:'',gender:null,attempts:null,drugs:[],pen:null,res:'none',bisreason:null};
 var ENDPOINT='https://script.google.com/macros/s/AKfycbz7YxS2mL0OWnZzIQg8wJFLj9mW8WaL8hF5zoyqgaNet27JZM4mRFRXz1QoPtggXg0bCw/exec';
-var BUILD='v1.5 · build 8 Dec 2026, 01:16 EET';
+var BUILD='v1.5 · build 8 Dec 2026, 15:11 EET';
 var DRAFT='efhm-hp-case-draft';
 function has(k){return st.drugs.indexOf(k)>-1;}
 
@@ -413,7 +415,8 @@ function render(){
  }else if(has('bismuth')&&st.attempts===0){
   d.bis='No previous eradication course is recorded, so the bismuth was given for another indication and is treated as reusable.';
  }
- var h=reg(d.p,'Recommended regimen')+'<div class="box"><b>Why this choice</b>'+d.why+sup(d.wc||[1,2])+'</div>';
+ var minorWarn=(st.age&&parseInt(st.age,10)&&parseInt(st.age,10)<18)?'<div class="box warnbox"><b>Adults only</b>This calculator is for adults 18 years and older. The regimens, doses and cautions here do not apply to children or adolescents; treat them with paediatric guidance.</div>':'';
+ var h=minorWarn+reg(d.p,'Recommended regimen')+'<div class="box"><b>Why this choice</b>'+d.why+sup(d.wc||[1,2])+'</div>';
  h+=reuseBox(d);
  if(alt)h+='<div class="box alt"><b>Alternative if the first choice is unsuitable</b>'+R[alt].t+' — '+R[alt].s+'<br>'+R[alt].d.map(function(x){return '• '+x[0]+': '+x[1];}).join('<br>')+sup(R[alt].c)+'</div>';
  if(d.altview)h+='<div class="box altview"><b>Alternative view — international consensus</b>'+d.altview+'</div>';
@@ -423,7 +426,7 @@ function render(){
  h+='<div class="box alt"><b>When to test susceptibility (culture or PCR)</b>'+(d.p==='SUSC'?'This case needs culture with susceptibility testing, or PCR for clarithromycin and levofloxacin resistance, before an antibiotic is chosen; treatment follows the result. Egyptian 2018 requires culture-guided treatment after three failed courses, while Maastricht VI and ACG 2024 recommend susceptibility guidance from the second failure and before any clarithromycin or levofloxacin salvage.<sup>1,2,3</sup>':'Preferred before the first line where your centre offers it, and important after two failures or before using clarithromycin or levofloxacin as salvage.<sup>1,2,3</sup>')+'</div>';
  h+='<div class="box alt"><b>When bismuth quadruple is preferred</b>Clarithromycin resistance above 15% or unknown, penicillin allergy, or failure of a previous clarithromycin-containing course — but not if a bismuth-containing course has already failed.<sup>1,2</sup></div>';
  h+='<div class="box cure"><b>Test of cure</b>Urea breath test or stool antigen, at least 4 weeks after the last antibiotic or bismuth dose and at least 14 days after stopping the PPI. Serology cannot confirm eradication.<sup>1</sup></div>';
- h+='<div class="box warnbox"><b>Practical cautions</b><ul><li>Tetracycline is contraindicated in pregnancy and in children, and causes photosensitivity.</li><li>Metronidazole: no alcohol during treatment or for 48 hours after.</li><li>Every regimen here is 14 days; shorter courses lower cure rates.<sup>1,5</sup></li><li>If the patient stops for adverse effects, switch regimen rather than repeating the same antibiotic.</li></ul></div>';
+ h+='<div class="box warnbox"><b>Practical cautions</b><ul><li>Tetracycline causes photosensitivity; advise sun protection during treatment.</li><li>Metronidazole: no alcohol during treatment or for 48 hours after.</li><li>Every regimen here is 14 days; shorter courses lower cure rates.<sup>1,5</sup></li><li>If the patient stops for adverse effects, switch regimen rather than repeating the same antibiotic.</li></ul></div>';
  out.innerHTML=h;
 }
 loadDraft();
