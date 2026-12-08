@@ -78,7 +78,7 @@ sup{font-size:9px;color:var(--teal2);font-weight:700}
 </style>
 </head>
 <body>
-<div class="warn">Prototype decision aid for clinicians. For adults 18 years and older. Not a prescription and not a substitute for the treating doctor's assessment. Not yet peer-reviewed. <span class="build" id="build">v1.5 · build 8 Dec 2026, 15:11 EET</span></div>
+<div class="warn">Prototype decision aid for clinicians. For adults 18 years and older. Not a prescription and not a substitute for the treating doctor's assessment. Not yet peer-reviewed. <span class="build" id="build">v1.5 · build 8 Dec 2026, 15:13 EET</span></div>
 <header class="top">
   <div class="brand">
     <div class="logo" role="img" aria-label="Egyptian Foundation for Helicobacter & Microbiota"></div>
@@ -229,7 +229,7 @@ var REGDRUGS={BQT:['bis','tetra','metro'],CONC:['amox','clar','metro'],CLAR3:['a
 var NM={amox:'amoxicillin',clar:'clarithromycin',metro:'metronidazole/tinidazole',tetra:'tetracycline',levo:'levofloxacin',rifa:'rifabutin',bis:'bismuth'};
 var st={age:'',gender:null,attempts:null,drugs:[],pen:null,res:'none',bisreason:null};
 var ENDPOINT='https://script.google.com/macros/s/AKfycbz7YxS2mL0OWnZzIQg8wJFLj9mW8WaL8hF5zoyqgaNet27JZM4mRFRXz1QoPtggXg0bCw/exec';
-var BUILD='v1.5 · build 8 Dec 2026, 15:11 EET';
+var BUILD='v1.5 · build 8 Dec 2026, 15:13 EET';
 var DRAFT='efhm-hp-case-draft';
 function has(k){return st.drugs.indexOf(k)>-1;}
 
@@ -359,7 +359,7 @@ function clearDraft(){try{localStorage.removeItem(DRAFT);}catch(e){}}
 function syncUI(){
  document.querySelectorAll('.q').forEach(function(q){
   var k=q.getAttribute('data-q');
-  if(k==='age'){var i=q.querySelector('input');if(i)i.value=st.age||'';return;}
+  if(k==='age'){var i=q.querySelector('input');if(i&&i.value!==(st.age||''))i.value=st.age||'';return;}
   if(k==='drugs'){q.querySelectorAll('button[data-v]').forEach(function(b){b.classList.toggle('on',st.drugs.indexOf(b.getAttribute('data-v'))>-1);});return;}
   var v=(k==='bisreason')?(st.bisreason||''):((st[k]===null||st[k]===undefined)?'':String(st[k]));
   q.querySelectorAll('button[data-v]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===v);});
@@ -445,7 +445,7 @@ document.querySelectorAll('button.saveexit').forEach(function(b){
  b.addEventListener('click',function(){saveCase(b);});
 });
 var ageInput=document.getElementById('ageInput');
-if(ageInput){ageInput.addEventListener('input',function(){st.age=ageInput.value.replace(/[^0-9]/g,'');saveDraft();});}
+if(ageInput){ageInput.addEventListener('input',function(){st.age=ageInput.value.replace(/[^0-9]/g,'');saveDraft();render();});}
 document.querySelectorAll('.q').forEach(function(q){
  var key=q.getAttribute('data-q'), multi=q.getAttribute('data-multi')==='1';
  q.querySelectorAll('button[data-v]').forEach(function(b){
